@@ -260,7 +260,12 @@ detekt { parallel = true }
 
 // Gradle Build Utilities - Revision 2026.01.22.01
 private fun ApplicationExtension.setupSdkVersionsFromVersionCatalog() {
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    val compileSdkParts = libs.versions.compileSdk.get().split(".")
+    compileSdk {
+        version = release(compileSdkParts[0].toInt()) {
+            compileSdkParts.getOrNull(1)?.toInt()?.let { minorApiLevel = it }
+        }
+    }
     defaultConfig {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
